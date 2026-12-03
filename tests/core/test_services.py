@@ -127,7 +127,7 @@ class TaxonomyServiceTestCase(TestCase):
         self.assertEqual(len(items), 2)
 
     def test_get_item(self):
-        result = TaxonomyService.get_item(self.item1.id)
+        result = TaxonomyService.get_item_by_id(self.item1.id)
         self.assertEqual(result, self.item1)
 
     def test_create_item(self):
@@ -153,9 +153,16 @@ class TaxonomyServiceTestCase(TestCase):
 
 class ChinaRegionServiceTestCase(TestCase):
     def setUp(self):
-        self.province = ChinaRegion.objects.create(code="440000", name="广东省", level=1)
-        self.city = ChinaRegion.objects.create(code="440100", name="广州市", level=2, parent=self.province)
-        self.district = ChinaRegion.objects.create(code="440105", name="天河区", level=3, parent=self.city)
+        # 迁移会导入省市区种子数据，使用 update_or_create 避免唯一键冲突
+        self.province, _ = ChinaRegion.objects.update_or_create(
+            code="440000", defaults={"name": "广东省", "level": 1, "parent": None}
+        )
+        self.city, _ = ChinaRegion.objects.update_or_create(
+            code="440100", defaults={"name": "广州市", "level": 2, "parent": self.province}
+        )
+        self.district, _ = ChinaRegion.objects.update_or_create(
+            code="440105", defaults={"name": "天河区", "level": 3, "parent": self.city}
+        )
 
     def test_get_provinces(self):
         provinces = ChinaRegionService.get_provinces()

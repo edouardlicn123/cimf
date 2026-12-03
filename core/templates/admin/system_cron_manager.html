@@ -92,7 +92,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function() {
     const CRON_RUN_URL = '{{ url("api:api_cron_run_task", task_name="__TASK__") }}';
     const CRON_TOGGLE_URL = '{{ url("api:api_cron_toggle_task", task_name="__TASK__") }}';

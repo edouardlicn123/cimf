@@ -1,8 +1,27 @@
+import contextlib
 import csv
+import logging
 import re
 from pathlib import Path
 
 from django.http import HttpResponse, JsonResponse
+
+try:  # Pillow 可选：未安装时图片校验降级为仅扩展名校验
+    from PIL import Image
+except ImportError:
+    Image = None
+
+logger = logging.getLogger(__name__)
+
+# 图片扩展名 → PIL 识别的格式名，用于校验文件内容与扩展名一致
+_IMAGE_FORMAT_BY_EXT = {
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".png": "PNG",
+    ".gif": "GIF",
+    ".webp": "WEBP",
+    ".bmp": "BMP",
+}
 
 
 def csv_response(headers: list[str], rows: list[list], filename: str, sanitize: bool = True) -> HttpResponse:
@@ -32,8 +51,33 @@ def validate_upload(file_obj, allowed_mimes=None, max_size=None, allowed_exts=No
         ext = Path(file_obj.name).suffix.lower()
         if ext not in allowed_exts:
             return False, f"文件扩展名不合法，仅支持 {', '.join(allowed_exts)}"
+        # 图片类额外校验文件内容（魔数/格式），防止把脚本伪装成图片上传
+        if ext in _IMAGE_FORMAT_BY_EXT:
+            ok, msg = _verify_image_content(file_obj, _IMAGE_FORMAT_BY_EXT[ext])
+            if not ok:
+                return False, msg
 
     return True, ""
+
+
+def _verify_image_content(file_obj, expected_format: str) -> tuple[bool, str]:
+    """用 Pillow 校验文件确实是图片且格式与扩展名一致，校验后复位文件指针"""
+    if Image is None:
+        return True, ""  # 未安装 Pillow 时降级为仅扩展名校验
+    try:
+        file_obj.seek(0)
+        with Image.open(file_obj) as im:
+            im.verify()  # 校验结构完整性，不加载像素
+            actual = (im.format or "").upper()
+        if actual != expected_format:
+            return False, "图片内容与扩展名不符"
+        return True, ""
+    except Exception:
+        logger.warning("图片校验失败: %s", getattr(file_obj, "name", "?"), exc_info=True)
+        return False, "图片内容损坏或格式无法识别"
+    finally:
+        with contextlib.suppress(Exception):
+            file_obj.seek(0)
 
 
 def _sanitize_csv_cell(value) -> str:

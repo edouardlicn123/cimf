@@ -53,7 +53,7 @@
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editItemModal{{ item.id }}">
                                     编辑
                                 </button>
-                                <a href="{{ url('core:taxonomy_item_delete', taxonomy.id if taxonomy else 0, item.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除该词汇项?')">
+                                <a href="{{ url('core:taxonomy_item_delete', taxonomy.id if taxonomy else 0, item.id) }}" class="btn btn-sm btn-outline-danger" data-confirm="确定删除该词汇项?">
                                     删除
                                 </a>
                             </td>

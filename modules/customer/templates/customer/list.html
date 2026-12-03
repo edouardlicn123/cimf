@@ -126,7 +126,7 @@
                                 <a href="{{ url('node:node_edit', node_type.slug, customer.node_id) }}" class="btn btn-sm btn-primary me-1" title="编辑">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <form method="post" action="{{ url('node:node_delete', node_type.slug, customer.node_id) }}" style="display:inline" onsubmit="return confirm('确定删除?')">
+                                <form method="post" action="{{ url('node:node_delete', node_type.slug, customer.node_id) }}" style="display:inline" data-confirm="确定删除?">
                                     {% include "includes/csrf.html" %}
                                     <button type="submit" class="btn btn-sm btn-primary" title="删除">
                                         <i class="bi bi-trash"></i>

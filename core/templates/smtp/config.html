@@ -226,8 +226,7 @@
                 <div class="col-md-4 mb-3">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="failedNotify" name="failed_notify"
-                               {% if form.failed_notify.value() %}checked{% endif %}
-                               onchange="document.getElementById('notifyEmailGroup').style.display = this.checked ? 'block' : 'none'">
+                               {% if form.failed_notify.value() %}checked{% endif %}>
                         <label class="form-check-label" for="failedNotify">失败时发送通知</label>
                     </div>
                 </div>
@@ -270,7 +269,7 @@
                 </button>
             </form>
             <form method="post" action="{{ url('core:smtp_cleanup_logs') }}" class="d-inline" 
-                  onsubmit="return confirm('确定要清理过期日志吗？')">
+                  data-confirm="确定要清理过期日志吗？">
                 {% include "includes/csrf.html" %}
                 <button type="submit" class="btn btn-warning">
                     <i class="bi bi-trash me-1"></i> 清理日志
@@ -282,7 +281,18 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
+// CSP 兼容：失败通知开关联动（替代内联 onchange）
+(function () {
+    var cb = document.getElementById('failedNotify');
+    var grp = document.getElementById('notifyEmailGroup');
+    if (cb && grp) {
+        cb.addEventListener('change', function () {
+            grp.style.display = cb.checked ? 'block' : 'none';
+        });
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', function() {
     const providerSelect = document.getElementById('providerSelect');
     const hostInput = document.querySelector('input[name="host"]');

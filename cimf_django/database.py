@@ -5,12 +5,23 @@
 支持 SQLite 和 MySQL 两种数据库
 """
 
+import re
 from pathlib import Path
 
 try:
     import pymysql
 except ImportError:
     pymysql = None
+
+# 合法数据库标识符：字母、数字、下划线、美元符、连字符（连字符仅在反引号内合法）
+# DDL 语句无法用参数化绑定标识符，故先做白名单校验，再用反引号转义，杜绝注入
+_VALID_DB_IDENT = re.compile(r"^[A-Za-z0-9_$\-]+$")
+
+
+def _validate_db_identifier(name: str, what: str = "数据库名") -> str:
+    if not isinstance(name, str) or not name or not _VALID_DB_IDENT.fullmatch(name):
+        raise ValueError(f"非法的{what}: {name!r}")
+    return name
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -115,7 +126,7 @@ def drop_database():
         if pymysql is None:
             raise ImportError("使用 MySQL 需要安装 pymysql: pip install pymysql")
         # MySQL: DROP + CREATE DATABASE
-        db_name = db_config.get("NAME", "cimf")
+        db_name = _validate_db_identifier(db_config.get("NAME", "cimf"))
         conn = pymysql.connect(
             host=db_config.get("HOST", "localhost"),
             port=int(db_config.get("PORT", 3306)),
@@ -123,6 +134,7 @@ def drop_database():
             password=db_config.get("PASSWORD", ""),
         )
         with conn.cursor() as cursor:
+            # 标识符不能参数化，先白名单校验 + 反引号转义，双重防注入
             cursor.execute("DROP DATABASE IF EXISTS `{}`".format(db_name.replace("`", "``")))
             cursor.execute(
                 "CREATE DATABASE `{}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci".format(

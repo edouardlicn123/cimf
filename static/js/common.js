@@ -8,6 +8,41 @@
     'use strict';
 
     // =============================================
+    // 0. CSP 兼容：用事件委托替代内联事件处理器
+    //    （onclick/onsubmit 等内联属性在 nonce CSP 下会被拦截）
+    //    用法：在元素上加 data-confirm="提示文案" 或 data-action="history-back"
+    // =============================================
+    document.addEventListener('submit', function (e) {
+        var form = e.target.closest('form[data-confirm]');
+        if (form && !window.confirm(form.dataset.confirm)) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-confirm]');
+        if (el) {
+            if (!window.confirm(el.dataset.confirm)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            return;
+        }
+        var act = e.target.closest('[data-action]');
+        if (act) {
+            var a = act.dataset.action;
+            if (a === 'history-back') {
+                e.preventDefault();
+                window.history.back();
+            } else if (a === 'submit-form') {
+                e.preventDefault();
+                var target = act.dataset.target ? document.getElementById(act.dataset.target) : act.closest('form');
+                if (target) target.submit();
+            }
+        }
+    });
+
+    // =============================================
     // 1. 全局变量与配置
     // =============================================
     const config = {

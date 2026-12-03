@@ -8,7 +8,7 @@
 {% block admin_title_content %}系统设置{% endblock %}
 
 {% block admin_buttons_content %}
-<button type="button" class="btn btn-primary" onclick="document.getElementById('settingsForm').submit()">
+<button type="button" class="btn btn-primary" data-action="submit-form" data-target="settingsForm">
     <i class="bi bi-check-lg"></i> 保存设置
 </button>
 {% endblock %}

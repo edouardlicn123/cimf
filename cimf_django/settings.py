@@ -132,6 +132,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "cimf_django.context_processors.system_settings",
                 "cimf_django.context_processors.csrf_token",
+                "cimf_django.context_processors.csp_nonce",
                 "cimf_django.context_processors.user_permissions",
                 "cimf_django.context_processors.active_section",
             ],
@@ -153,6 +154,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "cimf_django.context_processors.system_settings",
+                "cimf_django.context_processors.csp_nonce",
             ],
         },
     },
@@ -225,9 +227,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # 仅开发环境暴露可浏览 API，生产只返回 JSON，避免泄露接口结构
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
-        "rest_framework.renderers.BrowsableAPIRenderer",
+        *(
+            ["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []
+        ),
     ],
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.URLPathVersioning",
     "DEFAULT_VERSION": "v1",

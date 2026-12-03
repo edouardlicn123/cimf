@@ -44,7 +44,7 @@ def login_view(request):
                     return redirect(next_url)
                 return redirect("core:dashboard")
             else:
-                error_message = result["message"]
+                error_message = result.get("error") or "用户名或密码错误"
 
     form = form if request.method == "POST" else LoginForm()
     return render(

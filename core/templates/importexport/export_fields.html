@@ -18,8 +18,8 @@
     {% set section_title %}选择字段{% endset %}
     {% set section_body %}
     <div class="text-end mb-3">
-        <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">全选</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectNone()">全不选</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-action="select-all">全选</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="select-none">全不选</button>
     </div>
     <div class="row">
         {% for field in fields %}
@@ -53,11 +53,11 @@
                         <input type="text" name="filter_value_0" class="form-control" placeholder="值">
                     </div>
                     <div class="col-md-2">
-                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeFilter(this)">删除</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove-filter">删除</button>
                     </div>
                 </div>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="addFilter()">添加筛选条件</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="add-filter">添加筛选条件</button>
             
             {% if has_region %}
             <div class="row mt-3">
@@ -93,7 +93,22 @@
     </div>
 </form>
 
-<script>
+<script nonce="{{ csp_nonce }}">
+// CSP 兼容：用事件委托替代内联 onclick（含动态添加的筛选行）
+document.addEventListener('click', function(e) {
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    switch (btn.dataset.action) {
+        case 'select-all': selectAll(); break;
+        case 'select-none': selectNone(); break;
+        case 'add-filter': addFilter(); break;
+        case 'remove-filter':
+            var row = btn.closest('.filter-row');
+            if (row) row.remove();
+            break;
+    }
+});
+
 let filterCount = 1;
 const filterFields = {{ filterable_fields | tojson }};
 
@@ -125,7 +140,7 @@ function addFilter() {
             <input type="text" name="filter_value_${filterCount}" class="form-control" placeholder="值">
         </div>
         <div class="col-md-2">
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeFilter(this)">删除</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove-filter">删除</button>
         </div>
     `;
     container.appendChild(row);

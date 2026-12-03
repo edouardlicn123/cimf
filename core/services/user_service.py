@@ -140,19 +140,24 @@ class UserService(BaseService):
             if email:
                 cls._validate_email_unique(email)
             try:
-                user = User.objects.create_user(
-                    username=username,
-                    password=password,
-                    nickname=nickname,
-                    email=email,
-                    role=role,
-                    permissions=permissions,
-                    is_admin=is_admin,
-                    is_active=True,
-                )
+                # 嵌套 atomic 作为 savepoint：唯一约束冲突时只回滚本次插入，
+                # 外层事务仍可查询，用于定位是用户名还是邮箱冲突
+                with transaction.atomic():
+                    user = User.objects.create_user(
+                        username=username,
+                        password=password,
+                        nickname=nickname,
+                        email=email,
+                        role=role,
+                        permissions=permissions,
+                        is_admin=is_admin,
+                        is_active=True,
+                    )
             except IntegrityError:
                 cls._validate_username_unique(username)
-                raise
+                if email:
+                    cls._validate_email_unique(email)
+                raise ValueError("用户名或邮箱已存在") from None
 
         return user
 

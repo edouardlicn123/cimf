@@ -14,40 +14,40 @@ class APIRegionsTestCase(TestCase):
         self.province = ChinaRegion.objects.create(code="440000", name="广东省", level=1)
 
     def test_api_provinces_requires_login(self):
-        response = self.client.get("/api/regions/provinces/")
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get("/api/v1/regions/provinces/")
+        self.assertEqual(response.status_code, 401)
 
     def test_api_provinces_authenticated(self):
         self.client.login(username="testuser", password="test12345678")
-        response = self.client.get("/api/regions/provinces/")
+        response = self.client.get("/api/v1/regions/provinces/")
         self.assertEqual(response.status_code, 200)
 
     def test_api_cities_requires_login(self):
-        response = self.client.get("/api/regions/cities/?province=440000")
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get("/api/v1/regions/cities/?province=440000")
+        self.assertEqual(response.status_code, 401)
 
     def test_api_cities_authenticated(self):
         self.client.login(username="testuser", password="test12345678")
-        response = self.client.get("/api/regions/cities/?province=440000")
+        response = self.client.get("/api/v1/regions/cities/?province=440000")
         self.assertEqual(response.status_code, 200)
 
     def test_api_districts_requires_login(self):
-        response = self.client.get("/api/regions/districts/?city=440100")
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get("/api/v1/regions/districts/?city=440100")
+        self.assertEqual(response.status_code, 401)
 
     def test_api_districts_authenticated(self):
         self.client.login(username="testuser", password="test12345678")
-        response = self.client.get("/api/regions/districts/?city=440100")
+        response = self.client.get("/api/v1/regions/districts/?city=440100")
         self.assertEqual(response.status_code, 200)
 
     def test_api_search_requires_login(self):
-        response = self.client.get("/api/regions/search/?keyword=广东")
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get("/api/v1/regions/search/?q=广东")
+        self.assertEqual(response.status_code, 401)
 
     def test_api_search_authenticated(self):
         self.client.login(username="testuser", password="test12345678")
-        response = self.client.get("/api/regions/search/?keyword=广东")
-        self.assertIn(response.status_code, [200, 400])
+        response = self.client.get("/api/v1/regions/search/?q=广东")
+        self.assertEqual(response.status_code, 200)
 
 
 class APITimeTestCase(TestCase):
@@ -56,12 +56,12 @@ class APITimeTestCase(TestCase):
         self.user = User.objects.create_user(username="testuser", password="test12345678")
 
     def test_api_time_requires_login(self):
-        response = self.client.get("/api/time/current/")
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get("/api/v1/time/current/")
+        self.assertEqual(response.status_code, 401)
 
     def test_api_time_authenticated(self):
         self.client.login(username="testuser", password="test12345678")
-        response = self.client.get("/api/time/current/")
+        response = self.client.get("/api/v1/time/current/")
         self.assertEqual(response.status_code, 200)
 
 

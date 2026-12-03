@@ -49,7 +49,7 @@
 </style>
 
 <!-- 自定义 Toast 脚本 -->
-<script>
+<script nonce="{{ csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function () {
     // 处理 Django messages 框架的消息
     {% if messages %}

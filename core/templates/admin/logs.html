@@ -50,7 +50,7 @@
                 </span>
                 {% endfor %}
                 {% endif %}
-                <select class="form-select form-select-sm" style="width: auto;" onchange="filterByLevel(this.value)">
+                <select id="levelFilter" class="form-select form-select-sm" style="width: auto;">
                     <option value="all" {% if current_level == 'all' %}selected{% endif %}>全部级别</option>
                     <option value="DEBUG" {% if current_level == 'DEBUG' %}selected{% endif %}>DEBUG</option>
                     <option value="INFO" {% if current_level == 'INFO' %}selected{% endif %}>INFO</option>
@@ -103,12 +103,17 @@
     {% endif %}
 </div>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 function filterByLevel(level) {
     const url = new URL(window.location.href);
     url.searchParams.set('level', level);
     url.searchParams.set('page', '1');
     window.location.href = url.toString();
+}
+// CSP 兼容：替代内联 onchange
+var levelFilterEl = document.getElementById('levelFilter');
+if (levelFilterEl) {
+    levelFilterEl.addEventListener('change', function () { filterByLevel(this.value); });
 }
 </script>
 {% endblock %}

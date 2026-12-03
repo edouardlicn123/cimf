@@ -119,10 +119,10 @@
                      style="background-color: {{ card.bg_color }}">
                     <span>{{ card.name }}</span>
                     <div class="card-actions">
-                        <button type="button" class="btn-icon edit" onclick="editCard('{{ card.id }}')" title="编辑">
+                        <button type="button" class="btn-icon edit" title="编辑">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button type="button" class="btn-icon delete" onclick="deleteCard('{{ card.id }}')" title="删除">
+                        <button type="button" class="btn-icon delete" title="删除">
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
@@ -167,7 +167,18 @@
 {% endset %}
 {% include "includes/modal.html" %}
 
-<script>
+<script nonce="{{ csp_nonce }}">
+// CSP 兼容：卡片编辑/删除按钮用事件委托（含动态渲染的卡片）
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-icon.edit, .btn-icon.delete');
+    if (!btn) return;
+    var host = btn.closest('[data-card-id]');
+    if (!host) return;
+    e.preventDefault();
+    if (btn.classList.contains('edit')) editCard(host.dataset.cardId);
+    else deleteCard(host.dataset.cardId);
+});
+
 function htmlEscape(str) {
     var d = document.createElement('div');
     d.textContent = str;
@@ -237,10 +248,10 @@ function updateCardDisplay() {
                      style="background-color: ${cardBg}">
                     <span>${cardName}</span>
                     <div class="card-actions">
-                        <button type="button" class="btn-icon edit" onclick="editCard('${cardId}')" title="编辑">
+                        <button type="button" class="btn-icon edit" title="编辑">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button type="button" class="btn-icon delete" onclick="deleteCard('${cardId}')" title="删除">
+                        <button type="button" class="btn-icon delete" title="删除">
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>

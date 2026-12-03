@@ -353,3 +353,15 @@
 2. 安全与健壮性修复(P0+P1共8项)：1)权限页调用不存在的 SettingsService.update_setting 导致 /system/permissions/ 必500，改 save_setting 并整体事务化；2)首页卡片布局无校验，任意登录用户 POST {"positions":"x"} 致全员首页永久500，写侧加1-6键白名单+读侧 isinstance 兜底；3)whatsapp 4个 recheck/reset 接口补 @admin_required_json；4)api_send/api_check_whatsapp 补客户归属校验(视图层)，堵越权向他人客户发消息；5)whatsapp 三处 json.dumps+|safe 改 Jinja2 tojson 修存储型XSS(顺带移除被抑制的 CIMF_W009 noqa)；6)SMTP 移除全局猴补丁 socket.socket，改 _SocksSMTP/_SocksSMTP_SSL 每连接代理 + ProxySmtpEmailBackend 后端；7)权限页空POST不再清空三角色权限；8)导出筛选项白名单校验+确认页降级，导入更新已有记录前逐条 check_node_permission。whatsapp 侧改动在 ~/cimf-whatsapp 源仓完成后同步，并一并同步积压的 runwabridge 76行漂移。验证 48/48 通过
 3. 清零 CIMF_W007 告警：manage.py check 由 2 条降为 0 条。1) core/services/time_sync_service.py 多源采集静默分支加 logger.debug + noqa（个别时间源失败属常态，汇总结果已由 _converge 以 warning 记录，见 _converge:266/274）；2) runwabridge/checks.py Node 版本探测失败分支加 noqa（独立 CLI 无 logger，已通过 err() 输出到终端），改动在源仓完成后同步。改动后按规范重启服务并实测时间同步链路正常（timeapi.io +08:00 正确换算为 UTC）。回归 48/48 通过
 
+
+
+# 2026-10-01 修改记录
+
+1. 仓库卫生与密钥清除：1) 根因定位 storage/backups 泄漏——.gitignore 缺目录级规则，仅靠 *.db 匹配，而 SQLite 伴生文件结尾是 .db-shm/.db-wal 故漏网；instance/ 因是目录级规则(.gitignore:16)而未受影响。2) 补齐忽略规则：*.db-shm / *.db-wal / storage/backups/ / storage/restart.lock；并补 .env / *.env / .env.* 忽略(样例文件 !*.env.sample 仍跟踪)，补上此前遗漏的 .env 缺口。3) 停止跟踪 226 个文件(collectstatic 产物223 + 备份伴生文件2 + restart.lock 1)，磁盘文件全部保留。4) 用 git-filter-repo 重写全部历史，清除 227 条路径，涵盖三个远端分支(main 226 / main-backup 224 / flask-based 的 .env 1)，其中 .env 含真实 Flask SECRET_KEY 且已推送远端。5) 验证：新克隆远端独立复核残留为 0；487 个文件逐字节一致，仅 .gitignore 为预期改动；提交数 main 43→44(新增 gitignore 提交)、另两分支不变；静态文件与站点均正常。备份留存 /home/edo/cimf_backup_20260928.git。
+
+# 2026-11-27 修改记录
+
+1. 修复两处用户可触发500：登录失败视图改用error字段（auth.py），重复用户名唯一约束冲突改为savepoint内回滚并返回友好提示（user_service.py）；对应09报告R-1/R-2，回归用例2/2通过
+2. 修复CI红：core/startup.py 启动幂等标记的 global 语句加 PLW0603 noqa；全仓 ruff check 0 error，对应09报告R-3
+3. 对齐Ruff版本至0.16.8（requirements/CI/ruff.toml TC规则码）；修复22项过时测试（API改v1路由+401断言、search用q参数、省市区改update_or_create、Taxonomy改用get_item_by_id），全量93/93通过
+

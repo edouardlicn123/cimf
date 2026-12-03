@@ -169,7 +169,7 @@
 
 {% block scripts %}
 {{ super() }}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function() {
     document.querySelectorAll('.btn-download').forEach(function(btn) {
         if (btn.dataset.bound) return;

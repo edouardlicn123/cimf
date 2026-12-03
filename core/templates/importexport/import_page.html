@@ -64,7 +64,7 @@
 
 <a href="{{ url('importexport:import_list') }}" class="btn btn-link">&larr; 返回导入列表</a>
 
-<script>
+<script nonce="{{ csp_nonce }}">
 document.getElementById('uploadForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     

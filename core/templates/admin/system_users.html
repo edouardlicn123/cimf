@@ -78,7 +78,7 @@
                             <td>
                                 <a href="{{ url('core:user_edit', u.id) }}" class="btn btn-sm btn-outline-primary">编辑</a>
                                 {% if u.id != 1 %}
-                                <a href="{{ url('core:user_delete', u.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除?')">删除</a>
+                                <a href="{{ url('core:user_delete', u.id) }}" class="btn btn-sm btn-outline-danger" data-confirm="确定删除?">删除</a>
                                 {% endif %}
                             </td>
                         </tr>

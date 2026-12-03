@@ -20,7 +20,7 @@ _startup_done = False
 
 def _run_startup_tasks() -> None:
     """应用就绪后的启动任务：SMTP 配置同步、模块自动注册"""
-    global _startup_done
+    global _startup_done  # noqa: PLW0603 — 进程级一次性启动标记，保持模块级布尔最简
     if _startup_done:
         return
     _startup_done = True

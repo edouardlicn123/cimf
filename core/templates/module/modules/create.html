@@ -79,7 +79,7 @@
 
 {% block scripts %}
 {{ super() }}
-<script>
+<script nonce="{{ csp_nonce }}">
 document.getElementById('createModuleForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     

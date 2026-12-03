@@ -23,7 +23,7 @@
 # ============================================================
 
 VERSION_MAJOR = "2"
-VERSION_MINOR = 174
+VERSION_MINOR = 178
 
 
 def get_version_display():

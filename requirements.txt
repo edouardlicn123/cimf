@@ -28,7 +28,7 @@ pypdf>=6.10.2,<7.0
 # 可选：开发工具
 # pytest>=8.0,<9.0
 # pytest-django>=4.8,<5.0
-ruff>=0.15,<1.0
+ruff==0.16.8
 
 # SMTP SOCKS5 代理
 PySocks>=1.7.1,<2.0

@@ -65,6 +65,11 @@ def csrf_token(request):
     return {"csrf_token_value": get_token(request)}
 
 
+def csp_nonce(request):
+    """为模板提供当前请求的 CSP nonce，供内联 <script nonce="..."> 使用"""
+    return {"csp_nonce": getattr(request, "csp_nonce", "")}
+
+
 def active_section(request):
     """从URL名称自动推断 active_section"""
     url_name = request.resolver_match.url_name if request.resolver_match else ""
